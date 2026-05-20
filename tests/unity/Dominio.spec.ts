@@ -1,5 +1,5 @@
-import { Sala } from '../../src/domain/entities/Sala.js';
-import { Evento } from '../../src/domain/entities/Evento.js';
+import { Sala } from '../../src/domain/Sala.js';
+import { Evento } from '../../src/domain/Evento.js';
 
 describe('Testes de Unidade - Entidades de Domínio (Regras de Negócio Puras)', () => {
 

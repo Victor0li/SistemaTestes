@@ -1,33 +1,38 @@
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
-import { 
-  InMemoryProfessorRepository, 
-  InMemorySalaRepository, 
-  InMemoryEventoRepository 
-} from "./infra/database/InMemoryRepositories.js";
-import { ProfessorService } from "./aplication/services/ProfessorService.js";
-import { SalaService } from "./aplication/services/SalaService.js";
-import { EventoService } from "./aplication/services/EventoService.js";
-import { AppController } from "./infra/http/controllers/AppController.js";
+
+// Importações de infraestrutura (DAOs conectados ao Postgres)
+import { PostgresProfessorDAO } from "./database/ProfessorDAO.js";
+import { PostgresSalaDAO } from "./database/SalaDAO.js";
+import { PostgresEventoDAO } from "./database/EventoDAO.js";
+
+// Importações das regras de negócio (services) e do controlador HTTP
+import { ProfessorService } from "./application/services/ProfessorService.js";
+import { SalaService } from "./application/services/SalaService.js";
+import { EventoService } from "./application/services/EventoService.js";
+import { AppController } from "./controllers/AppController.js";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Configura caminhos estáticos do frontend
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 app.use(express.static(path.join(__dirname, "../public")));
 
-// Monta as dependências usadas pelo servidor
-const professorRepo = new InMemoryProfessorRepository();
-const salaRepo = new InMemorySalaRepository();
-const eventoRepo = new InMemoryEventoRepository();
+// Instancia os DAOs (acesso ao banco)
+const professorDAO = new PostgresProfessorDAO();
+const salaDAO = new PostgresSalaDAO();
+const eventoDAO = new PostgresEventoDAO();
 
-const professorService = new ProfessorService(professorRepo);
-const salaService = new SalaService(salaRepo);
-const eventoService = new EventoService(eventoRepo, professorRepo, salaRepo);
+// Cria os serviços injetando as dependências necessárias
+const professorService = new ProfessorService(professorDAO);
+const salaService = new SalaService(salaDAO);
+const eventoService = new EventoService(eventoDAO, professorDAO, salaDAO);
 
+// Inicializa o controlador HTTP com os serviços
 const controller = new AppController(professorService, salaService, eventoService);
 
 // Rotas da API
@@ -37,9 +42,11 @@ app.get("/api/professores", (req, res) => controller.listarProfessores(req, res)
 app.post("/api/salas", (req, res) => controller.cadastrarSala(req, res));
 app.get("/api/salas", (req, res) => controller.listarSalas(req, res));
 
-app.post("/api/eventos", (req, res) => controller.cadastrarEvento(req, res));
+app.post("/api/eventos", (req, res) => controller.agendarEvento(req, res));
 app.get("/api/eventos", (req, res) => controller.listarEventos(req, res));
 
-app.listen(3000, () => {
-  console.log("Servidor backend rodando em http://localhost:3000");
+// Inicia o servidor na porta padrão
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`Servidor backend rodando em http://localhost:${PORT}`);
 });

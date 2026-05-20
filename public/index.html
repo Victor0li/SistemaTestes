@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Academic Dashboard</title>
+    <title>Portal Acadêmico</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +13,10 @@
 
     <aside>
         <div class="logo">
-            📦 <span>EduDashboard</span>
+            <span class="brand-mark"></span><span>Portal Acadêmico</span>
         </div>
         <nav>
-            <a href="#" class="active">📊 <span>Visão Geral</span></a>
+            <a href="#" class="active"><span>Visão Geral</span></a>
         </nav>
     </aside>
 
@@ -43,9 +43,9 @@
         </div>
 
         <div class="action-bar">
-            <button class="btn-primary" onclick="openModal('modalProfessor')">＋ Novo Professor</button>
-            <button class="btn-primary" onclick="openModal('modalSala')">＋ Nova Sala</button>
-            <button class="btn-primary" onclick="openModal('modalEvento')">🗓️ Agendar Aula / Evento</button>
+            <button class="btn-primary" onclick="openModal('modalProfessor')">Novo Professor</button>
+            <button class="btn-primary" onclick="openModal('modalSala')">Nova Sala</button>
+            <button class="btn-primary" onclick="openModal('modalEvento')">Agendar Aula / Evento</button>
         </div>
 
         <div class="content-section">
@@ -67,7 +67,7 @@
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px;">
             <div class="content-section">
-                <h2>Professores Ativos</h2>
+                <h2>Professores</h2>
                 <table>
                     <thead>
                         <tr><th>Nome</th><th>E-mail</th></tr>
@@ -76,7 +76,7 @@
                 </table>
             </div>
             <div class="content-section">
-                <h2>Salas / Laboratórios</h2>
+                <h2>Salas</h2>
                 <table>
                     <thead>
                         <tr><th>Identificação</th><th>Capacidade</th></tr>
@@ -97,7 +97,7 @@
                 <label>Nome Completo</label>
                 <input type="text" id="nomeProf" required placeholder="Ex: Grace Hopper">
                 
-                <label>E-mail Corporativo</label>
+                <label>E-mail institucional</label>
                 <input type="email" id="emailProf" required placeholder="Ex: grace@instituicao.com">
                 
                 <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Salvar Registro</button>
@@ -108,14 +108,14 @@
     <div class="modal-overlay" id="modalSala" onclick="closeModalOnOverlay(event, 'modalSala')">
         <div class="modal-window">
             <div class="modal-header">
-                <h3>Cadastrar Espaço Físico</h3>
+                <h3>Cadastrar sala</h3>
                 <button class="btn-close" onclick="closeModal('modalSala')">&times;</button>
             </div>
             <form id="formSala">
                 <label>Identificação da Sala</label>
                 <input type="text" id="nomeSala" required placeholder="Ex: Laboratório de Redes 2">
                 
-                <label>Capacidade (Alunos Sentados)</label>
+                <label>Capacidade (assentos)</label>
                 <input type="number" id="capSala" required placeholder="Ex: 40">
                 
                 <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Confirmar Sala</button>
@@ -126,33 +126,33 @@
     <div class="modal-overlay" id="modalEvento" onclick="closeModalOnOverlay(event, 'modalEvento')">
         <div class="modal-window">
             <div class="modal-header">
-                <h3>Agendar Novo Evento / Aula</h3>
+                <h3>Agendar evento</h3>
                 <button class="btn-close" onclick="closeModal('modalEvento')">&times;</button>
             </div>
             <form id="formEvento">
-                <label>Nome do Evento / Disciplina</label>
+                <label>Título do evento</label>
                 <input type="text" id="titEvento" required placeholder="Ex: Workshop de Integração de Sistemas">
                 
-                <label>Data e Horário de Início</label>
+                <label>Data e horário</label>
                 <input type="datetime-local" id="dataEvento" required>
                 
-                <label>Selecione o Professor</label>
+                <label>Professor</label>
                 <select id="selectProf" required>
                     <option value="">Carregando professores...</option>
                 </select>
                 
-                <label>Selecione a Sala</label>
+                <label>Sala</label>
                 <select id="selectSala" required>
                     <option value="">Carregando salas disponíveis...</option>
                 </select>
                 
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Publicar na Agenda</button>
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Salvar</button>
             </form>
         </div>
     </div>
 
     <script>
-        // Cache local de mapeamentos (UX: Traduz Nome para ID transparente)
+        // Cache local de mapeamentos (traduz IDs para nomes legíveis)
         let localProfessores = [];
         let localSalas = [];
 
@@ -170,7 +170,7 @@
 
         // Carregamento Centralizado de Dados (Mata o refresh manual)
         async function refreshDashboard() {
-            // Chamadas concorrentes paralela para performance
+            // Carrega dados em paralelo para melhorar performance
             const [resProfs, resSalas, resEvents] = await Promise.all([
                 fetch('/api/professores').then(r => r.json()),
                 fetch('/api/salas').then(r => r.json()),
@@ -195,7 +195,7 @@
             tSala.innerHTML = resSalas.length ? resSalas.map(s => `<tr><td><strong>${s.nome}</strong></td><td>${s.capacidade} assentos</td></tr>`).join('')
                 : '<tr><td colspan="2" style="color:var(--text-muted)">Nenhum espaço físico catalogado.</td></tr>';
 
-            // Renderiza Tabela de Eventos (Traduzindo IDs para Nomes legíveis)
+            // Renderiza tabela de eventos traduzindo IDs para nomes legíveis
             const tEvent = document.getElementById('tableEventos');
             if(!resEvents.length) {
                 tEvent.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted)">Nenhuma atividade agendada na grade horária.</td></tr>';
@@ -206,7 +206,7 @@
                 const pNome = resProfs.find(p => p.id === ev.professorId)?.nome || "Desconhecido";
                 const sNome = resSalas.find(s => s.id === ev.salaId)?.nome || "Desconhecida";
                 const dataStr = new Date(ev.dataHora).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-                return `<tr><td><strong>${ev.titulo}</strong></td><td>📅 ${dataStr}</td><td>🏫 ${sNome}</td><td>👨‍🏫 ${pNome}</td></tr>`;
+                return `<tr><td><strong>${ev.titulo}</strong></td><td>${dataStr}</td><td>${sNome}</td><td>${pNome}</td></tr>`;
             }).join('');
         }
 

@@ -2,8 +2,8 @@
    RESET & VARIÁVEIS (Design System)
    ========================================================================== */
 :root {
-    --bg-primary: #f8fafc;
-    --bg-sidebar: #0f172a;
+    --bg-primary: #f6f7fb;
+    --bg-sidebar: linear-gradient(180deg,#0b1220 0%, #0f172a 100%);
     --sidebar-hover: #1e293b;
     --text-main: #334155;
     --text-muted: #64748b;
@@ -12,6 +12,7 @@
     /* Cores de Ação */
     --brand: #6366f1;
     --brand-hover: #4f46e5;
+    --brand-contrast: #eef2ff;
     --success: #10b981;
     --danger: #ef4444;
     
@@ -42,7 +43,7 @@ body {
    ========================================================================== */
 aside {
     width: 260px;
-    background-color: var(--bg-sidebar);
+    background: var(--bg-sidebar);
     color: var(--white);
     display: flex;
     flex-direction: column;
@@ -57,10 +58,19 @@ aside .logo {
     font-weight: 700;
     letter-spacing: -0.025em;
     margin-bottom: 40px;
-    color: var(--brand);
+    color: var(--brand-contrast);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+}
+
+.brand-mark {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg,var(--brand), #7c3aed);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(99,102,241,0.18);
+    display: inline-block;
 }
 
 aside nav {
@@ -70,7 +80,7 @@ aside nav {
 }
 
 aside nav a {
-    color: #94a3b8;
+    color: #cbd5e1;
     text-decoration: none;
     padding: 12px 16px;
     border-radius: var(--radius-md);
@@ -118,7 +128,7 @@ header h1 {
     background: var(--white);
     padding: 24px;
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 6px 20px rgba(15,23,42,0.06);
     border: 1px solid #e2e8f0;
 }
 
@@ -152,7 +162,7 @@ header h1 {
     align-items: center;
     gap: 8px;
     transition: var(--transition);
-    box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2);
+    box-shadow: 0 8px 24px rgba(99,102,241,0.12);
 }
 
 .btn-primary:hover {
@@ -173,7 +183,7 @@ header h1 {
 .content-section {
     background: var(--white);
     border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 8px 24px rgba(2,6,23,0.04);
     border: 1px solid #e2e8f0;
     padding: 24px;
     margin-bottom: 32px;
@@ -192,7 +202,7 @@ table {
 }
 
 th {
-    background-color: #f8fafc;
+    background-color: #fbfdff;
     color: var(--text-muted);
     font-size: 0.85rem;
     font-weight: 600;
@@ -243,7 +253,7 @@ tr:last-child td {
     border-radius: var(--radius-lg);
     width: 100%;
     max-width: 480px;
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 18px 40px rgba(2,6,23,0.08);
     transform: scale(0.95);
     transition: transform 0.2s ease;
 }
@@ -296,6 +306,9 @@ input:focus, select:focus {
     border-color: var(--brand);
     box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
+
+/* Subtle touch: improved table row hover for readability */
+tbody tr:hover td { background: #fbfdff; }
 
 /* ==========================================================================
    RESPONSIVIDADE
