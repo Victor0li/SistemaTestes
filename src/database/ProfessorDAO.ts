@@ -6,6 +6,9 @@ export interface ProfessorDAO {
   buscarPorEmail(email: string): Promise<Professor | null>;
   buscarPorId(id: string): Promise<Professor | null>;
   listarTodos(): Promise<Professor[]>;
+
+  atualizar(professor: Professor): Promise<void>;
+  excluir(id: string): Promise<void>;
 }
 
 type ProfessorRow = {
@@ -41,5 +44,17 @@ export class PostgresProfessorDAO implements ProfessorDAO {
     const query = 'SELECT * FROM professores';
     const resultado = await db.query(query);
     return resultado.rows.map((linha: ProfessorRow) => new Professor(linha.id, linha.nome, linha.email));
+  }
+
+  // NOVO: Query SQL de Atualização
+  async atualizar(p: Professor): Promise<void> {
+    const query = 'UPDATE professores SET nome = $1, email = $2 WHERE id = $3';
+    await db.query(query, [p.nome, p.email, p.id]);
+  }
+
+  // NOVO: Query SQL de Exclusão
+  async excluir(id: string): Promise<void> {
+    const query = 'DELETE FROM professores WHERE id = $1';
+    await db.query(query, [id]);
   }
 }

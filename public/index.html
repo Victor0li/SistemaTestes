@@ -13,94 +13,218 @@
 
     <aside>
         <div class="logo">
-            <span class="brand-mark"></span><span>Portal Acadêmico</span>
+            <span class="brand-mark"></span>
+            <span>Portal Acadêmico</span>
         </div>
-        <nav>
-            <a href="#" class="active"><span>Visão Geral</span></a>
+        <nav id="mainNav">
+            <a href="#" onclick="switchView('dashboard', this)" class="active">
+                <span>Visão Geral</span>
+            </a>
+            <a href="#" onclick="switchView('professores', this)">
+                <span>Professores</span>
+            </a>
+            <a href="#" onclick="switchView('salas', this)">
+                <span>Salas</span>
+            </a>
+            <a href="#" onclick="switchView('eventos', this)">
+                <span>Eventos</span>
+            </a>
         </nav>
     </aside>
 
     <main>
-        <header>
-            <div>
-                <h1>Gestão Operacional do Curso</h1>
-            </div>
-        </header>
+        <section id="view-dashboard" class="page-view active">
+            <header>
+                <h1>Gestão Operacional</h1>
+                <p class="subtitle">Acompanhamento geral do portal acadêmico</p>
+            </header>
 
-        <div class="metrics-grid">
-            <div class="card-metric">
-                <h3>Professores</h3>
-                <div class="value" id="kpiProfessores">0</div>
+            <div class="metrics-grid">
+                <div class="card-metric" onclick="document.querySelector('#mainNav a:nth-child(2)').click()">
+                    <h3>Professores</h3>
+                    <div class="value" id="kpiProfessores">0</div>
+                </div>
+                <div class="card-metric" onclick="document.querySelector('#mainNav a:nth-child(3)').click()">
+                    <h3>Salas Ativas</h3>
+                    <div class="value" id="kpiSalas">0</div>
+                </div>
+                <div class="card-metric" onclick="document.querySelector('#mainNav a:nth-child(4)').click()">
+                    <h3>Aulas/Eventos</h3>
+                    <div class="value" id="kpiEventos">0</div>
+                </div>
             </div>
-            <div class="card-metric">
-                <h3>Salas Ativas</h3>
-                <div class="value" id="kpiSalas">0</div>
+
+            <div class="action-bar" style="margin-bottom: 32px;">
+                <button class="btn-primary" onclick="openModal('modalProfessor')">Cadastrar Professor</button>
+                <button class="btn-primary" onclick="openModal('modalSala')">Cadastrar Sala</button>
+                <button class="btn-primary" onclick="openModal('modalEvento')">Agendar Evento</button>
             </div>
-            <div class="card-metric">
-                <h3>Aulas/Eventos</h3>
-                <div class="value" id="kpiEventos">0</div>
-            </div>
-        </div>
-
-        <div class="action-bar">
-            <button class="btn-primary" onclick="openModal('modalProfessor')">Novo Professor</button>
-            <button class="btn-primary" onclick="openModal('modalSala')">Nova Sala</button>
-            <button class="btn-primary" onclick="openModal('modalEvento')">Agendar Aula / Evento</button>
-        </div>
-
-        <div class="content-section">
-            <h2>Grade de Eventos e Aulas Confirmadas</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Título</th>
-                        <th>Data e Horário</th>
-                        <th>Sala</th>
-                        <th>Professor</th>
-                    </tr>
-                </thead>
-                <tbody id="tableEventos">
-                    <tr><td colspan="4" style="color: var(--text-muted);">Carregando grade horária...</td></tr>
-                </tbody>
-            </table>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 24px;">
+            
             <div class="content-section">
-                <h2>Professores</h2>
+                <div class="header-action" style="margin-bottom: 20px;">
+                    <h2>Próximos Eventos</h2>
+                    <button class="btn-secondary btn-sm" onclick="document.querySelector('#mainNav a:nth-child(4)').click()">Ver Todos</button>
+                </div>
                 <table>
                     <thead>
-                        <tr><th>Nome</th><th>E-mail</th></tr>
+                        <tr>
+                            <th>Título</th>
+                            <th>Data e Horário</th>
+                            <th>Sala</th>
+                            <th>Professor</th>
+                            <th>Ações</th>
+                        </tr>
                     </thead>
-                    <tbody id="tableProfessores"></tbody>
+                    <tbody id="tableDashEventos">
+                        <tr><td colspan="5" class="text-center">Carregando...</td></tr>
+                    </tbody>
                 </table>
             </div>
-            <div class="content-section">
-                <h2>Salas</h2>
+
+            <div class="grid-sections">
+                <div class="content-section">
+                    <div class="header-action" style="margin-bottom: 20px;">
+                        <h2>Professores</h2>
+                        <button class="btn-secondary btn-sm" onclick="document.querySelector('#mainNav a:nth-child(2)').click()">Ver Todos</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>E-mail</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableDashProfessores">
+                            <tr><td colspan="3" class="text-center">Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="content-section">
+                    <div class="header-action" style="margin-bottom: 20px;">
+                        <h2>Salas</h2>
+                        <button class="btn-secondary btn-sm" onclick="document.querySelector('#mainNav a:nth-child(3)').click()">Ver Todas</button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Identificação</th>
+                                <th>Capacidade</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableDashSalas">
+                            <tr><td colspan="3" class="text-center">Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-professores" class="page-view">
+            <header class="header-action">
+                <div>
+                    <h1>Professores</h1>
+                    <p class="subtitle">Gerenciamento do corpo docente</p>
+                </div>
+                <div class="action-bar">
+                    <input type="text" id="searchProf" class="search-input" placeholder="Buscar professor...">
+                    <button class="btn-primary" onclick="openModal('modalProfessor')">Novo Professor</button>
+                </div>
+            </header>
+
+            <div class="content-section full-height">
                 <table>
                     <thead>
-                        <tr><th>Identificação</th><th>Capacidade</th></tr>
+                        <tr>
+                            <th>Nome</th>
+                            <th>E-mail</th>
+                            <th>Ações</th>
+                        </tr>
                     </thead>
-                    <tbody id="tableSalas"></tbody>
+                    <tbody id="tableViewProfessores">
+                        <tr><td colspan="3" class="text-center">Carregando...</td></tr>
+                    </tbody>
                 </table>
             </div>
-        </div>
+        </section>
+
+        <section id="view-salas" class="page-view">
+            <header class="header-action">
+                <div>
+                    <h1>Salas de Aula</h1>
+                    <p class="subtitle">Controle de espaços físicos</p>
+                </div>
+                <div class="action-bar">
+                    <input type="text" id="searchSala" class="search-input" placeholder="Buscar sala...">
+                    <button class="btn-primary" onclick="openModal('modalSala')">Nova Sala</button>
+                </div>
+            </header>
+
+            <div class="content-section full-height">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Identificação</th>
+                            <th>Capacidade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableViewSalas">
+                        <tr><td colspan="3" class="text-center">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="view-eventos" class="page-view">
+            <header class="header-action">
+                <div>
+                    <h1>Eventos e Aulas</h1>
+                    <p class="subtitle">Grade de programação institucional</p>
+                </div>
+                <div class="action-bar">
+                    <input type="text" id="searchEvento" class="search-input" placeholder="Buscar evento, professor ou sala...">
+                    <button class="btn-primary" onclick="openModal('modalEvento')">Agendar Evento</button>
+                </div>
+            </header>
+
+            <div class="content-section full-height">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Data e Horário</th>
+                            <th>Sala</th>
+                            <th>Professor</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableViewEventos">
+                        <tr><td colspan="5" class="text-center">Carregando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
     <div class="modal-overlay" id="modalProfessor" onclick="closeModalOnOverlay(event, 'modalProfessor')">
         <div class="modal-window">
             <div class="modal-header">
-                <h3>Cadastrar Novo Professor</h3>
-                <button class="btn-close" onclick="closeModal('modalProfessor')">&times;</button>
+                <h3>Professor</h3>
+                <button type="button" class="btn-close" onclick="closeModal('modalProfessor')">&times;</button>
             </div>
-            <form id="formProfessor">
-                <label>Nome Completo</label>
-                <input type="text" id="nomeProf" required placeholder="Ex: Grace Hopper">
-                
-                <label>E-mail institucional</label>
-                <input type="email" id="emailProf" required placeholder="Ex: grace@instituicao.com">
-                
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Salvar Registro</button>
+            <form id="formProfessor" novalidate>
+                <div class="form-group">
+                    <label for="nomeProf">Nome Completo</label>
+                    <input type="text" id="nomeProf" required>
+                </div>
+                <div class="form-group">
+                    <label for="emailProf">E-mail institucional</label>
+                    <input type="email" id="emailProf" required>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Salvar Registro</button>
             </form>
         </div>
     </div>
@@ -108,17 +232,19 @@
     <div class="modal-overlay" id="modalSala" onclick="closeModalOnOverlay(event, 'modalSala')">
         <div class="modal-window">
             <div class="modal-header">
-                <h3>Cadastrar sala</h3>
-                <button class="btn-close" onclick="closeModal('modalSala')">&times;</button>
+                <h3>Sala de Aula</h3>
+                <button type="button" class="btn-close" onclick="closeModal('modalSala')">&times;</button>
             </div>
-            <form id="formSala">
-                <label>Identificação da Sala</label>
-                <input type="text" id="nomeSala" required placeholder="Ex: Laboratório de Redes 2">
-                
-                <label>Capacidade (assentos)</label>
-                <input type="number" id="capSala" required placeholder="Ex: 40">
-                
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Confirmar Sala</button>
+            <form id="formSala" novalidate>
+                <div class="form-group">
+                    <label for="nomeSala">Nome da sala</label>
+                    <input type="text" id="nomeSala" required>
+                </div>
+                <div class="form-group">
+                    <label for="capSala">Capacidade (Lugares)</label>
+                    <input type="number" id="capSala" required>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Salvar Sala</button>
             </form>
         </div>
     </div>
@@ -126,146 +252,46 @@
     <div class="modal-overlay" id="modalEvento" onclick="closeModalOnOverlay(event, 'modalEvento')">
         <div class="modal-window">
             <div class="modal-header">
-                <h3>Agendar evento</h3>
-                <button class="btn-close" onclick="closeModal('modalEvento')">&times;</button>
+                <h3>Agendamento</h3>
+                <button type="button" class="btn-close" onclick="closeModal('modalEvento')">&times;</button>
             </div>
-            <form id="formEvento">
-                <label>Título do evento</label>
-                <input type="text" id="titEvento" required placeholder="Ex: Workshop de Integração de Sistemas">
-                
-                <label>Data e horário</label>
-                <input type="datetime-local" id="dataEvento" required>
-                
-                <label>Professor</label>
-                <select id="selectProf" required>
-                    <option value="">Carregando professores...</option>
-                </select>
-                
-                <label>Sala</label>
-                <select id="selectSala" required>
-                    <option value="">Carregando salas disponíveis...</option>
-                </select>
-                
-                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">Salvar</button>
+            <form id="formEvento" novalidate>
+                <div class="form-group">
+                    <label for="titEvento">Título do Evento/Aula</label>
+                    <input type="text" id="titEvento" required>
+                </div>
+                <div class="form-group">
+                    <label for="dataEvento">Data e horário</label>
+                    <input type="datetime-local" id="dataEvento" required>
+                </div>
+                <div class="form-group">
+                    <label for="selectProf">Professor Responsável</label>
+                    <select id="selectProf" required></select>
+                </div>
+                <div class="form-group">
+                    <label for="selectSala">Sala Designada</label>
+                    <select id="selectSala" required></select>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Salvar Evento</button>
             </form>
         </div>
     </div>
 
-    <script>
-        // Cache local de mapeamentos (traduz IDs para nomes legíveis)
-        let localProfessores = [];
-        let localSalas = [];
+    <div class="modal-overlay" id="modalConfirm" onclick="closeModalOnOverlay(event, 'modalConfirm')">
+        <div class="modal-window confirm-window">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Atenção</h3>
+            </div>
+            <p id="confirmMessage" class="confirm-message">Deseja realmente continuar com esta ação?</p>
+            <div class="action-bar-confirm">
+                <button class="btn-secondary" onclick="closeConfirmModal()">Cancelar</button>
+                <button class="btn-delete" id="btnConfirmAction">Confirmar Exclusão</button>
+            </div>
+        </div>
+    </div>
 
-        // Controle dos Modais
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-            if(id === 'modalEvento') renderDropdowns();
-        }
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
-        function closeModalOnOverlay(e, id) {
-            if(e.target.id === id) closeModal(id);
-        }
+    <div id="toastContainer" class="toast-container"></div>
 
-        // Carregamento Centralizado de Dados (Mata o refresh manual)
-        async function refreshDashboard() {
-            // Carrega dados em paralelo para melhorar performance
-            const [resProfs, resSalas, resEvents] = await Promise.all([
-                fetch('/api/professores').then(r => r.json()),
-                fetch('/api/salas').then(r => r.json()),
-                fetch('/api/eventos').then(r => r.json())
-            ]);
-
-            localProfessores = resProfs;
-            localSalas = resSalas;
-
-            // Atualiza KPIs
-            document.getElementById('kpiProfessores').innerText = resProfs.length;
-            document.getElementById('kpiSalas').innerText = resSalas.length;
-            document.getElementById('kpiEventos').innerText = resEvents.length;
-
-            // Renderiza Tabela de Professores
-            const tProf = document.getElementById('tableProfessores');
-            tProf.innerHTML = resProfs.length ? resProfs.map(p => `<tr><td><strong>${p.nome}</strong></td><td>${p.email}</td></tr>`).join('') 
-                : '<tr><td colspan="2" style="color:var(--text-muted)">Nenhum professor ativo.</td></tr>';
-
-            // Renderiza Tabela de Salas
-            const tSala = document.getElementById('tableSalas');
-            tSala.innerHTML = resSalas.length ? resSalas.map(s => `<tr><td><strong>${s.nome}</strong></td><td>${s.capacidade} assentos</td></tr>`).join('')
-                : '<tr><td colspan="2" style="color:var(--text-muted)">Nenhum espaço físico catalogado.</td></tr>';
-
-            // Renderiza tabela de eventos traduzindo IDs para nomes legíveis
-            const tEvent = document.getElementById('tableEventos');
-            if(!resEvents.length) {
-                tEvent.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted)">Nenhuma atividade agendada na grade horária.</td></tr>';
-                return;
-            }
-
-            tEvent.innerHTML = resEvents.map(ev => {
-                const pNome = resProfs.find(p => p.id === ev.professorId)?.nome || "Desconhecido";
-                const sNome = resSalas.find(s => s.id === ev.salaId)?.nome || "Desconhecida";
-                const dataStr = new Date(ev.dataHora).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-                return `<tr><td><strong>${ev.titulo}</strong></td><td>${dataStr}</td><td>${sNome}</td><td>${pNome}</td></tr>`;
-            }).join('');
-        }
-
-        // Alimenta os Selectors Dinamicamente no modal de Eventos
-        function renderDropdowns() {
-            const sProf = document.getElementById('selectProf');
-            const sSala = document.getElementById('selectSala');
-
-            sProf.innerHTML = localProfessores.length ? '<option value="">Escolha um docente...</option>' + localProfessores.map(p => `<option value="${p.id}">${p.nome}</option>`).join('')
-                : '<option value="">Cadastre um professor primeiro!</option>';
-
-            sSala.innerHTML = localSalas.length ? '<option value="">Escolha um local...</option>' + localSalas.map(s => `<option value="${s.id}">${s.nome}</option>`).join('')
-                : '<option value="">Cadastre uma sala primeiro!</option>';
-        }
-
-        // interceptadores de formulários de envio
-        document.getElementById('formProfessor').onsubmit = async (e) => {
-            e.preventDefault();
-            const payload = { nome: document.getElementById('nomeProf').value, email: document.getElementById('emailProf').value };
-            const res = await fetch('/api/professores', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            const data = await res.json();
-            
-            if (data.erro) return alert("Erro: " + data.erro);
-            closeModal('modalProfessor');
-            document.getElementById('formProfessor').reset();
-            refreshDashboard();
-        };
-
-        document.getElementById('formSala').onsubmit = async (e) => {
-            e.preventDefault();
-            const payload = { nome: document.getElementById('nomeSala').value, capacidade: document.getElementById('capSala').value };
-            const res = await fetch('/api/salas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            const data = await res.json();
-            
-            if (data.erro) return alert("Erro: " + data.erro);
-            closeModal('modalSala');
-            document.getElementById('formSala').reset();
-            refreshDashboard();
-        };
-
-        document.getElementById('formEvento').onsubmit = async (e) => {
-            e.preventDefault();
-            const payload = {
-                titulo: document.getElementById('titEvento').value,
-                dataHora: document.getElementById('dataEvento').value,
-                professorId: document.getElementById('selectProf').value,
-                salaId: document.getElementById('selectSala').value
-            };
-            const res = await fetch('/api/eventos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-            const data = await res.json();
-            
-            if (data.erro) return alert("Conflito Operacional: " + data.erro);
-            closeModal('modalEvento');
-            document.getElementById('formEvento').reset();
-            refreshDashboard();
-        };
-
-        // Inicialização em tempo de carregamento de página
-        window.onload = refreshDashboard;
-    </script>
+    <script src="app.js"></script>
 </body>
 </html>

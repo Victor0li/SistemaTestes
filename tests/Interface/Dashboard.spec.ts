@@ -23,35 +23,55 @@ describe('Testes de Interface (E2E) - Fluxo de Jornada Completa', () => {
   test('Deve executar a jornada acadêmica: Cadastrar Professor, Sala e Bloquear Evento Retroativo', async () => {
     await driver.get('http://localhost:3000');
 
-    // Cadastro do professor
-    const btnNovoProf = await driver.findElement(By.xpath('//button[contains(text(), "Novo Professor")]'));
+    // ==========================================================================
+    // 1. CADASTRO DO PROFESSOR
+    // ==========================================================================
+    
+    // Aguarda e clica no botão "Cadastrar Professor" presente na Visão Geral (Dashboard)
+    const btnNovoProf = await driver.wait(
+      until.elementLocated(By.xpath('//button[contains(text(), "Cadastrar Professor")]')),
+      5000
+    );
+    await driver.wait(until.elementIsVisible(btnNovoProf), 2000);
     await btnNovoProf.click();
 
+    // Aguarda o modal de professor abrir e ganhar a classe 'active'
     const modalProf = await driver.findElement(By.id('modalProfessor'));
     await driver.wait(async () => (await modalProf.getAttribute('class')).includes('active'), 5000);
 
-    // Usa um e-mail único para evitar conflito com cadastros anteriores
     const emailUnico = `barbara_${Date.now()}@instituicao.com`;
 
+    // Preenche e envia o formulário
     await driver.findElement(By.id('nomeProf')).sendKeys('Barbara Liskov');
     await driver.findElement(By.id('emailProf')).sendKeys(emailUnico);
     await driver.findElement(By.css('#formProfessor button[type="submit"]')).click();
 
-    try {
-      await driver.wait(until.alertIsPresent(), 1500);
-      const alertSucesso = await driver.switchTo().alert();
-      await alertSucesso.accept();
-    } catch (e) {
-      // nenhum alerta apareceu, segue o fluxo
-    }
+    // Captura e valida o Toast de sucesso na interface (substituindo o antigo switchTo().alert())
+    const toastSucessoProf = await driver.wait(
+      until.elementLocated(By.css('.toast.success')),
+      5000
+    );
+    expect(await toastSucessoProf.getText()).toContain('Professor cadastrado!');
 
+    await driver.wait(until.stalenessOf(toastSucessoProf), 5000);
+    
+    // Aguarda o modal fechar
     await driver.wait(async () => !(await modalProf.getAttribute('class')).includes('active'), 5000);
 
-    const tabelaProfessores = await driver.findElement(By.id('tableProfessores'));
-    await driver.wait(until.elementTextContains(tabelaProfessores, 'Barbara Liskov'), 5000);
+    // Valida se o professor aparece na tabela do Dashboard
+    const tabelaDashProfessores = await driver.findElement(By.id('tableDashProfessores'));
+    await driver.wait(until.elementTextContains(tabelaDashProfessores, 'Barbara Liskov'), 5000);
 
-    // Cadastro da sala
-    const btnNovaSala = await driver.findElement(By.xpath('//button[contains(text(), "Nova Sala")]'));
+
+    // ==========================================================================
+    // 2. CADASTRO DA SALA
+    // ==========================================================================
+    
+    // Aguarda e clica no botão "Cadastrar Sala" no Dashboard
+    const btnNovaSala = await driver.wait(
+      until.elementLocated(By.xpath('//button[contains(text(), "Cadastrar Sala")]')),
+      5000
+    );
     await btnNovaSala.click();
 
     const modalSala = await driver.findElement(By.id('modalSala'));
@@ -59,25 +79,35 @@ describe('Testes de Interface (E2E) - Fluxo de Jornada Completa', () => {
 
     const nomeSalaUnico = `Laboratorio de Redes ${Date.now()}`;
 
+    // Preenche e envia o formulário da sala
     await driver.findElement(By.id('nomeSala')).sendKeys(nomeSalaUnico);
     await driver.findElement(By.id('capSala')).sendKeys('40');
     await driver.findElement(By.css('#formSala button[type="submit"]')).click();
 
-    try {
-      await driver.wait(until.alertIsPresent(), 1500);
-      const alertSucessoSala = await driver.switchTo().alert();
-      await alertSucessoSala.accept();
-    } catch (e) {
-      // segue o fluxo normal sem alerta
-    }
+    // Captura e valida o Toast de sucesso da sala
+    const toastSucessoSala = await driver.wait(
+      until.elementLocated(By.css('.toast.success')),
+      5000
+    );
+    expect(await toastSucessoSala.getText()).toContain('Sala cadastrada!');
 
+    // Aguarda o modal fechar
     await driver.wait(async () => !(await modalSala.getAttribute('class')).includes('active'), 5000);
 
-    const tabelaSalas = await driver.findElement(By.id('tableSalas'));
-    await driver.wait(until.elementTextContains(tabelaSalas, nomeSalaUnico), 5000);
+    // Valida se a sala aparece na tabela do Dashboard
+    const tabelaDashSalas = await driver.findElement(By.id('tableDashSalas'));
+    await driver.wait(until.elementTextContains(tabelaDashSalas, nomeSalaUnico), 5000);
 
-    // Agendamento de evento em data passada
-    const btnNovoEvento = await driver.findElement(By.xpath('//button[contains(text(), "Agendar Aula / Evento")]'));
+
+    // ==========================================================================
+    // 3. AGENDAMENTO DE EVENTO RETROATIVO (BLOQUEIO)
+    // ==========================================================================
+    
+    // Aguarda e clica no botão "Agendar Evento" no Dashboard
+    const btnNovoEvento = await driver.wait(
+      until.elementLocated(By.xpath('//button[contains(text(), "Agendar Evento")]')),
+      5000
+    );
     await btnNovoEvento.click();
 
     const modalEvento = await driver.findElement(By.id('modalEvento'));
@@ -85,9 +115,11 @@ describe('Testes de Interface (E2E) - Fluxo de Jornada Completa', () => {
 
     await driver.findElement(By.id('titEvento')).sendKeys('Workshop de Refatoracao');
 
+    // Insere a data passada no campo datetime-local via JavaScript script
     const inputData = await driver.findElement(By.id('dataEvento'));
     await driver.executeScript("arguments[0].value = '2020-01-01T09:00';", inputData);
 
+    // Aguarda carregar as options populadas via API nos selects antes de selecionar
     const selectProf = await driver.findElement(By.id('selectProf'));
     await driver.wait(async () => (await selectProf.findElements(By.tagName('option'))).length > 1, 5000);
     await selectProf.findElement(By.xpath('//select[@id="selectProf"]/option[2]')).click();
@@ -96,12 +128,15 @@ describe('Testes de Interface (E2E) - Fluxo de Jornada Completa', () => {
     await driver.wait(async () => (await selectSala.findElements(By.tagName('option'))).length > 1, 5000);
     await selectSala.findElement(By.xpath('//select[@id="selectSala"]/option[2]')).click();
 
+    // Envia o formulário esperando o erro do backend
     await driver.findElement(By.css('#formEvento button[type="submit"]')).click();
 
-    await driver.wait(until.alertIsPresent(), 5000);
-    const alertErro = await driver.switchTo().alert();
-    expect(await alertErro.getText()).toContain('Não é possível agendar eventos em datas passadas.');
-    await alertErro.accept();
+    // Captura e valida o Toast de erro disparado pela API de eventos
+    const toastErro = await driver.wait(
+      until.elementLocated(By.css('.toast.error')),
+      5000
+    );
+    expect(await toastErro.getText()).toContain('Não é possível agendar eventos em datas passadas.');
 
   }, 35000);
 });

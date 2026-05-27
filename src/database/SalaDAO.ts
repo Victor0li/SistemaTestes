@@ -6,6 +6,8 @@ export interface SalaDAO {
   buscarPorNome(nome: string): Promise<Sala | null>;
   buscarPorId(id: string): Promise<Sala | null>;
   listarTodas(): Promise<Sala[]>;
+  atualizar(sala: Sala): Promise<void>; // ADICIONADO
+  excluir(id: string): Promise<void>;   // ADICIONADO
 }
 
 type SalaRow = {
@@ -41,5 +43,17 @@ export class PostgresSalaDAO implements SalaDAO {
     const query = 'SELECT * FROM salas';
     const resultado = await db.query(query);
     return resultado.rows.map((linha: SalaRow) => new Sala(linha.id, linha.nome, linha.capacidade));
+  }
+
+  // NOVO: Query SQL de Atualização
+  async atualizar(s: Sala): Promise<void> {
+    const query = 'UPDATE salas SET nome = $1, capacidade = $2 WHERE id = $3';
+    await db.query(query, [s.nome, s.capacidade, s.id]);
+  }
+
+  // NOVO: Query SQL de Exclusão
+  async excluir(id: string): Promise<void> {
+    const query = 'DELETE FROM salas WHERE id = $1';
+    await db.query(query, [id]);
   }
 }
