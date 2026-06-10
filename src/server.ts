@@ -7,11 +7,13 @@ import { PostgresProfessorDAO } from "./database/ProfessorDAO.js";
 import { PostgresSalaDAO } from "./database/SalaDAO.js";
 import { PostgresEventoDAO } from "./database/EventoDAO.js";
 
-// Importações das regras de negócio (services) e do controlador HTTP
+// Importações das regras de negócio (services) e dos controladores HTTP individuais
 import { ProfessorService } from "./application/services/ProfessorService.js";
 import { SalaService } from "./application/services/SalaService.js";
 import { EventoService } from "./application/services/EventoService.js";
-import { AppController } from "./controllers/AppController.js";
+import { ProfessorController } from "./controllers/ProfessorController.js";
+import { SalaController } from "./controllers/SalaController.js";
+import { EventoController } from "./controllers/EventoController.js";
 import { criarRotas } from "./routes/routes.js";
 
 const app = express();
@@ -39,15 +41,13 @@ const eventoService = new EventoService(
   salaDAO
 );
 
-// Inicializa o controlador HTTP com os serviços
-const controller = new AppController(
-  professorService,
-  salaService,
-  eventoService
-);
+// Inicializa os controladores HTTP individuais com seus respectivos serviços
+const professorController = new ProfessorController(professorService);
+const salaController = new SalaController(salaService);
+const eventoController = new EventoController(eventoService);
 
-// Registra as rotas da API
-app.use("/api", criarRotas(controller));
+// Registra as rotas da API injetando as instâncias dos controladores segregados
+app.use("/api", criarRotas(professorController, salaController, eventoController));
 
 // Inicia o servidor na porta padrão
 const PORT = 3000;

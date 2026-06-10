@@ -1,59 +1,65 @@
 import { Router } from "express";
-import { AppController } from "../controllers/AppController.js";
+import { ProfessorController } from "../controllers/ProfessorController.js";
+import { SalaController } from "../controllers/SalaController.js";
+import { EventoController } from "../controllers/EventoController.js";
 
-export function criarRotas(controller: AppController) {
+export function criarRotas(
+  professorController: ProfessorController,
+  salaController: SalaController,
+  eventoController: EventoController
+) {
   const router = Router();
 
   // Rotas de professores
-  router.post("/professores", (req, res) =>
-    controller.cadastrarProfessor(req, res)
-  );
+  router.post("/professores", async (req, res, next) => {
+    try { await professorController.cadastrarProfessor(req, res); } catch (e) { next(e); }
+  });
 
-  router.get("/professores", (req, res) =>
-    controller.listarProfessores(req, res)
-  );
+  router.get("/professores", async (req, res, next) => {
+    try { await professorController.listarProfessores(req, res); } catch (e) { next(e); }
+  });
 
-  router.put("/professores/:id", (req, res) =>
-    controller.editarProfessor(req, res)
-  );
+  router.put("/professores/:id", async (req, res, next) => {
+    try { await professorController.editarProfessor(req, res); } catch (e) { next(e); }
+  });
 
-  router.delete("/professores/:id", (req, res) =>
-    controller.removerProfessor(req, res)
-  );
+  router.delete("/professores/:id", async (req, res, next) => {
+    try { await professorController.removerProfessor(req, res); } catch (e) { next(e); }
+  });
 
   // Rotas de salas
-  router.post("/salas", (req, res) =>
-    controller.cadastrarSala(req, res)
-  );
+  router.post("/salas", async (req, res, next) => {
+    try { await salaController.cadastrarSala(req, res); } catch (e) { next(e); }
+  });
 
-  router.get("/salas", (req, res) =>
-    controller.listarSalas(req, res)
-  );
+  router.get("/salas", async (req, res, next) => {
+    try { await salaController.listarSalas(req, res); } catch (e) { next(e); }
+  });
 
-  router.put("/salas/:id", (req, res) =>
-    controller.editarSala(req, res)
-  );
+  router.put("/salas/:id", async (req, res, next) => {
+    try { await salaController.editarSala(req, res); } catch (e) { next(e); }
+  });
 
-  router.delete("/salas/:id", (req, res) =>
-    controller.removerSala(req, res)
-  );
+  router.delete("/salas/:id", async (req, res, next) => {
+    try { await salaController.removerSala(req, res); } catch (e) { next(e); }
+  });
 
   // Rotas de eventos
-  router.post("/eventos", (req, res) =>
-    controller.agendarEvento(req, res)
-  );
+  router.post("/eventos", async (req, res, next) => {
+    try { await eventoController.agendarEvento(req, res); } catch (e) { next(e); }
+  });
 
-  router.get("/eventos", (req, res) =>
-    controller.listarEventos(req, res)
-  );
+  router.get("/eventos", async (req, res, next) => {
+    try { await eventoController.listarEventos(req, res); } catch (e) { next(e); }
+  });
 
-  router.put("/eventos/:id", (req, res) =>
-    controller.editarEvento(req, res)
-  );
+  router.put("/eventos/:id", async (req, res, next) => {
+    try { await eventoController.editarEvento(req, res); } catch (e) { next(e); }
+  });
 
-  router.delete("/eventos/:id", (req, res) =>
-    controller.removerEvento(req, res)
-  );
+  router.delete("/eventos/:id", async (req, res, next) => {
+    try { await eventoController.removerEvento(req, res); } catch (e) { next(e); }
+  });
 
   return router;
 }
